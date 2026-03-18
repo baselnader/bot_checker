@@ -1,0 +1,37 @@
+import requests
+import time
+
+URL = "https://www.citaconsular.es/es/hosteds/widgetdefault/2fc04c7d1b617198de5bb6232b70e2afa/#services"
+
+BOT_TOKEN = "8724771748:AAEfSGWdLqJNCjoMgix_B3t7mipYafOgZak"
+CHAT_ID = "7847975386"
+
+CHECK_TEXT = "no hay citas"  # الجملة الإسباني
+
+sent = False
+
+def send_telegram(msg):
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+    data = {
+        "chat_id": CHAT_ID,
+        "text": msg
+    }
+    requests.post(url, data=data)
+
+while True:
+    try:
+        res = requests.get(URL)
+        content = res.text.lower()
+
+        if CHECK_TEXT not in content:
+            if not sent:
+                send_telegram("🔥 في مواعيد متاحة دلوقتي!")
+                sent = True
+        else:
+            sent = False
+
+        time.sleep(60)
+
+    except Exception as e:
+        print("Error:", e)
+        time.sleep(60)
